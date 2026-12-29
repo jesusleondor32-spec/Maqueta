@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CNE | Comisión Nacional de Energía — Trámites y Datos</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografía Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            cne: {
+              guinda: '#611232',
+              guindaDark: '#470c24',
+              guindaLight: '#7d1b43',
+              verde: '#1E5B4F',
+              verdeDark: '#144239',
+              verdeLight: '#287a6a',
+              dorado: '#A57F2C',
+              doradoLight: '#d9be7f',
+              crema: '#f6efe0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f8f7f5;
+      --surface: #ffffff;
+      --surface-alt: #f1efec;
+      --text: #1c1c1c;
+      --text-muted: #525252;
+      --accent: #611232;
+      --gold: #A57F2C;
+      --border: #e5e0d8;
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg: #151213;
+      --surface: #201c1e;
+      --surface-alt: #2a2427;
+      --text: #f3efe9;
+      --text-muted: #c9bfb0;
+      --accent: #d9be7f;
+      --gold: #c9a654;
+      --border: #3a3236;
+      color-scheme: dark;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .card-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .card-alt {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .text-muted {
+      color: var(--text-muted);
+    }
+    .text-accent {
+      color: var(--accent);
+    }
+    /* Estilos para el mapa SVG */
+    #mexico-map path {
+      stroke: var(--surface);
+      stroke-width: 1.2;
+      cursor: pointer;
+      transition: opacity 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+    }
+    #mexico-map path:hover {
+      filter: brightness(1.08);
+      stroke: var(--gold);
+      stroke-width: 2.2;
+    }
+    #mexico-map path.dim {
+      opacity: 0.22;
+    }
+    #mexico-map path.selected {
+      stroke: #A57F2C !important;
+      stroke-width: 3.5 !important;
+      filter: drop-shadow(0 0 4px rgba(165, 127, 44, 0.55));
+    }
+    /* Detalles/Acordeones suaves */
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .chevron {
+      transform: rotate(180deg);
+    }
+    /* Notificación Toast */
+    #toast {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    @media print {
+      header, .no-print, #toast, footer {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .card-surface, .card-alt {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cne-dorado/30">
+
+  <!-- 1. Cinta superior discreta de aviso -->
+  <div class="no-print bg-cne-guindaDark text-cne-crema text-xs sm:text-sm py-2 px-4 border-b border-cne-dorado/40">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <p class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-cne-doradoLight"></span>
+        <span><strong>Maqueta interactiva:</strong> Los precios, plazos y fichas mostrados son datos de ejemplo con fines ilustrativos.</span>
+      </p>
+      <span class="text-cne-doradoLight text-xs font-medium hidden sm:inline">Gobierno de México · Sector Energía</span>
+    </div>
+  </div>
+
+  <!-- 2. Encabezado limpio institucional -->
+  <header class="sticky top-0 z-40 bg-cne-guinda text-white shadow-md border-b-2 border-cne-dorado">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg bg-white/10 border border-cne-doradoLight/60 flex items-center justify-center font-extrabold text-cne-doradoLight text-sm tracking-tight">
+          CNE
+        </div>
+        <div class="leading-tight">
+          <span class="block font-bold text-sm sm:text-base tracking-tight">Comisión Nacional de Energía</span>
+          <span class="block text-[11px] text-cne-crema/80">Portal de trámites y datos claros</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+        <nav aria-label="Navegación principal" class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium flex-wrap">
+          <a href="#tramite" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition">Mi trámite</a>
+          <a href="#precios" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition">Precios y mapa</a>
+          <a href="#todo" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition">Obligaciones y documentos</a>
+          <a href="#servicios" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition">Ayuda y medios</a>
+          <a href="#ubicacion" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition">Ubicación</a>
+        </nav>
+
+        <button id="themeToggle" type="button" aria-label="Alternar modo claro u oscuro" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-medium flex items-center gap-1.5 transition">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">Modo oscuro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 3. Portada (Hero) orientada a tareas -->
+    <section class="bg-gradient-to-br from-cne-guinda via-cne-guinda to-cne-guindaDark text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-cne-dorado/30">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-3xl">
+          <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cne-doradoLight bg-white/10 px-3 py-1 rounded-full mb-4 border border-cne-doradoLight/30">
+            Atención clara para permisionarios y ciudadanía
+          </p>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-3">
+            ¿Qué necesitas de la CNE?
+          </h1>
+          <p class="text-cne-crema/90 text-base sm:text-lg mb-6 leading-relaxed">
+            Encuentra en un solo lugar permisos, reportes obligatorios, precios de referencia y acuerdos en electricidad e hidrocarburos, explicado paso a paso y sin tecnicismos.
+          </p>
+
+          <!-- Buscador con ejemplos clicables -->
+          <div class="relative mb-3">
+            <label for="q" class="sr-only">Buscar en el micrositio</label>
+            <input
+              id="q"
+              type="search"
+              placeholder="Busca un permiso, padrón, acuerdo, sanción o formato..."
+              class="w-full rounded-full py-3.5 pl-5 pr-28 text-neutral-900 bg-white border-2 border-transparent focus:border-cne-doradoLight focus:outline-none shadow-lg text-sm sm:text-base"
+            >
+            <button id="btnBuscar" type="button" class="absolute right-1.5 top-1.5 bottom-1.5 px-5 rounded-full bg-cne-verde hover:bg-cne-verdeDark text-white font-semibold text-sm transition">
+              Buscar
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-cne-crema/85 mb-8">
+            <span>Búsquedas frecuentes:</span>
+            <button type="button" data-quick="permiso" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition">permiso</button>
+            <button type="button" data-quick="OPE" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition">OPE</button>
+            <button type="button" data-quick="acuerdos" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition">acuerdos</button>
+            <button type="button" data-quick="precios" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition">precios</button>
+          </div>
+        </div>
+
+        <!-- 3 tarjetas de acceso rápido por situación cotidiana -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button type="button" data-shortcut="permiso" class="text-left p-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 hover:border-cne-doradoLight transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-9 h-9 rounded-lg bg-cne-dorado/90 text-white flex items-center justify-center font-bold text-lg">1</span>
+              <span class="text-cne-doradoLight text-xs font-semibold group-hover:translate-x-0.5 transition">Ir a guía →</span>
+            </div>
+            <h2 class="font-bold text-base sm:text-lg mb-1">Voy a solicitar un permiso</h2>
+            <p class="text-xs sm:text-sm text-cne-crema/80">Revisa qué necesitas según tu actividad, mercado y estado antes de pagar o iniciar.</p>
+          </button>
+
+          <button type="button" data-shortcut="ope" class="text-left p-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 hover:border-cne-doradoLight transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-9 h-9 rounded-lg bg-cne-verdeLight text-white flex items-center justify-center font-bold text-lg">2</span>
+              <span class="text-cne-doradoLight text-xs font-semibold group-hover:translate-x-0.5 transition">Ver obligaciones →</span>
+            </div>
+            <h2 class="font-bold text-base sm:text-lg mb-1">Reportar obligaciones en la OPE</h2>
+            <p class="text-xs sm:text-sm text-cne-crema/80">Consulta tus reportes mensuales, trimestrales y el pago anual de supervisión.</p>
+          </button>
+
+          <button type="button" data-shortcut="precios" class="text-left p-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 hover:border-cne-doradoLight transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-9 h-9 rounded-lg bg-white/20 text-white flex items-center justify-center font-bold text-lg">3</span>
+              <span class="text-cne-doradoLight text-xs font-semibold group-hover:translate-x-0.5 transition">Ver datos →</span>
+            </div>
+            <h2 class="font-bold text-base sm:text-lg mb-1">Consultar precios y datos</h2>
+            <p class="text-xs sm:text-sm text-cne-crema/80">Precios de referencia de gasolina, gas LP y gas natural, mapa y padrones abiertos.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Encuentra tu trámite en 3 pasos -->
+    <section id="tramite" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-cne-dorado">Asistente interactivo</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-accent mt-1">Encuentra tu trámite en 3 pasos</h2>
+        <p class="text-muted text-sm sm:text-base mt-1 max-w-2xl">
+          Conforme elijas cada opción verás una guía preliminar. Al completar los 3 pasos obtendrás una ficha lista para imprimir o revisar como lista de verificación.
+        </p>
+      </div>
+
+      <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <div>
+            <label for="m" class="block text-xs font-bold uppercase tracking-wide text-muted mb-1.5">
+              1. Elige el mercado
+            </label>
+            <select id="m" class="w-full rounded-xl px-3.5 py-2.5 text-sm card-alt focus:outline-none focus:ring-2 focus:ring-cne-dorado">
+              <option value="">Selecciona un mercado...</option>
+              <option>Electricidad</option>
+              <option>Petrolíferos</option>
+              <option>Gas natural</option>
+              <option>Gas LP</option>
+              <option>Autoconsumo</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="k" class="block text-xs font-bold uppercase tracking-wide text-muted mb-1.5">
+              2. Tipo de trámite
+            </label>
+            <select id="k" class="w-full rounded-xl px-3.5 py-2.5 text-sm card-alt focus:outline-none focus:ring-2 focus:ring-cne-dorado">
+              <option value="">Selecciona un tipo...</option>
+              <option>Permiso nuevo</option>
+              <option>Modificación</option>
+              <option>Obligaciones</option>
+              <option>Pago anual de supervisión</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="e" class="block text-xs font-bold uppercase tracking-wide text-muted mb-1.5">
+              3. Estado
+            </label>
+            <select id="e" class="w-full rounded-xl px-3.5 py-2.5 text-sm card-alt focus:outline-none focus:ring-2 focus:ring-cne-dorado">
+              <option value="">Selecciona un estado...</option>
+              <option>Ciudad de México</option>
+              <option>Jalisco</option>
+              <option>Nuevo León</option>
+              <option>Veracruz</option>
+              <option>Otro estado</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Panel dinámico con retroalimentación parcial y ficha completa -->
+        <div id="res" class="rounded-xl p-5 card-alt border-l-4 border-cne-dorado" aria-live="polite">
+          <p class="text-sm text-muted">
+            <strong>Empieza en el paso 1:</strong> elige tu mercado (por ejemplo, Gas LP o Electricidad) para mostrarte orientación inmediata.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. El trámite completo, paso a paso (1 a 6) -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-10 sm:pb-12">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-cne-verde dark:text-cne-doradoLight">Ruta clara sin sorpresas</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-accent mt-1">El trámite completo, paso a paso</h2>
+        <p class="text-muted text-sm sm:text-base mt-1 max-w-2xl">
+          Toca cada etapa para ver quién la resuelve, qué documento recibes y el significado de las siglas que aparecen en el proceso.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <details class="card-surface rounded-xl overflow-hidden group" open>
+          <summary class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition">
+            <div class="flex items-center gap-3.5">
+              <span class="w-8 h-8 rounded-full bg-cne-guinda text-white font-bold text-sm flex items-center justify-center shrink-0">1</span>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">Confirma si necesitas permiso</h3>
+                <p class="text-xs text-muted">Evita iniciar trámites innecesarios o elegir el sector incorrecto.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cne-guinda/10 text-cne-guinda dark:bg-cne-dorado/20 dark:text-cne-doradoLight">Área interna CNE</span>
+              <span class="chevron transition-transform text-muted text-sm">▼</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-[var(--border)] text-sm text-muted grid sm:grid-cols-2 gap-3">
+            <p><strong class="text-[var(--text)]">Qué hacer:</strong> Revisa tu actividad, capacidad y sector (electricidad o hidrocarburos). [Criterios por validar]</p>
+            <p><strong class="text-[var(--text)]">Documento que obtienes:</strong> Confirmación del tipo de permiso y vía de atención aplicable.</p>
+          </div>
+        </details>
+
+        <details class="card-surface rounded-xl overflow-hidden">
+          <summary class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition">
+            <div class="flex items-center gap-3.5">
+              <span class="w-8 h-8 rounded-full bg-cne-guinda text-white font-bold text-sm flex items-center justify-center shrink-0">2</span>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">Reúne requisitos y formatos vigentes</h3>
+                <p class="text-xs text-muted">Prepara documentos legales, técnicos y el formato correspondiente.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cne-guinda/10 text-cne-guinda dark:bg-cne-dorado/20 dark:text-cne-doradoLight">Área interna CNE</span>
+              <span class="chevron transition-transform text-muted text-sm">▼</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-[var(--border)] text-sm text-muted grid sm:grid-cols-2 gap-3">
+            <p><strong class="text-[var(--text)]">Qué hacer:</strong> Descarga la lista de requisitos, el instructivo y el formato <strong>DAX</strong> (formato oficial para declarar datos y anexos de tu solicitud).</p>
+            <p><strong class="text-[var(--text)]">Documento que obtienes:</strong> Expediente digital completo y listo para revisión.</p>
+          </div>
+        </details>
+
+        <details class="card-surface rounded-xl overflow-hidden">
+          <summary class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition">
+            <div class="flex items-center gap-3.5">
+              <span class="w-8 h-8 rounded-full bg-cne-guinda text-white font-bold text-sm flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">Paga los derechos correspondientes</h3>
+                <p class="text-xs text-muted">Realiza el pago oficial antes de enviar tu solicitud.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cne-dorado/15 text-cne-dorado dark:text-cne-doradoLight">Banco / SAT</span>
+              <span class="chevron transition-transform text-muted text-sm">▼</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-[var(--border)] text-sm text-muted grid sm:grid-cols-2 gap-3">
+            <p><strong class="text-[var(--text)]">Qué hacer:</strong> Genera la hoja de ayuda <strong>E5</strong> (formato del SAT para el pago de derechos federales) y realiza el pago en banco autorizado. [Monto por confirmar]</p>
+            <p><strong class="text-[var(--text)]">Documento que obtienes:</strong> Comprobante bancario con cadena de pago y sello digital.</p>
+          </div>
+        </details>
+
+        <details class="card-surface rounded-xl overflow-hidden">
+          <summary class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition">
+            <div class="flex items-center gap-3.5">
+              <span class="w-8 h-8 rounded-full bg-cne-guinda text-white font-bold text-sm flex items-center justify-center shrink-0">4</span>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">Presenta tu solicitud en línea</h3>
+                <p class="text-xs text-muted">Envía tu trámite desde la plataforma oficial sin intermediarios.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cne-verde/15 text-cne-verde dark:text-emerald-300">Portal externo OPE</span>
+              <span class="chevron transition-transform text-muted text-sm">▼</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-[var(--border)] text-sm text-muted grid sm:grid-cols-2 gap-3">
+            <p><strong class="text-[var(--text)]">Qué hacer:</strong> Ingresa a la <strong>OPE</strong> (Oficialía de Partes Electrónica, el portal en línea donde se envían solicitudes y reportes con firma electrónica) y adjunta tus documentos.</p>
+            <p><strong class="text-[var(--text)]">Documento que obtienes:</strong> Acuse de recibo con número de folio oficial.</p>
+          </div>
+        </details>
+
+        <details class="card-surface rounded-xl overflow-hidden">
+          <summary class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition">
+            <div class="flex items-center gap-3.5">
+              <span class="w-8 h-8 rounded-full bg-cne-guinda text-white font-bold text-sm flex items-center justify-center shrink-0">5</span>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">Atiende requerimientos y consulta la resolución</h3>
+                <p class="text-xs text-muted">Da seguimiento a tu folio para responder a tiempo si te piden aclaraciones.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cne-guinda/10 text-cne-guinda dark:bg-cne-dorado/20 dark:text-cne-doradoLight">Área interna CNE</span>
+              <span class="chevron transition-transform text-muted text-sm">▼</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-[var(--border)] text-sm text-muted grid sm:grid-cols-2 gap-3">
+            <p><strong class="text-[var(--text)]">Qué hacer:</strong> Revisa notificaciones en la OPE y consulta la guía en <strong>RENATRA</strong> (registro y consulta de trámites y requisitos vigentes). [Plazos por validar]</p>
+            <p><strong class="text-[var(--text)]">Documento que obtienes:</strong> Oficio de resolución o título de permiso otorgado.</p>
+          </div>
+        </details>
+
+        <details class="card-surface rounded-xl overflow-hidden">
+          <summary class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition">
+            <div class="flex items-center gap-3.5">
+              <span class="w-8 h-8 rounded-full bg-cne-guinda text-white font-bold text-sm flex items-center justify-center shrink-0">6</span>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">Cumple tus obligaciones periódicas</h3>
+                <p class="text-xs text-muted">Mantén tu permiso al día con reportes y supervisión anual.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cne-verde/15 text-cne-verde dark:text-emerald-300">Portal externo OPE</span>
+              <span class="chevron transition-transform text-muted text-sm">▼</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-[var(--border)] text-sm text-muted grid sm:grid-cols-2 gap-3">
+            <p><strong class="text-[var(--text)]">Qué hacer:</strong> Envía tus reportes según la periodicidad de tu actividad (mensual, trimestral o anual) y cubre el pago anual de supervisión.</p>
+            <p><strong class="text-[var(--text)]">Documento que obtienes:</strong> Acuse de cumplimiento periódico en la OPE.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. Precios de referencia y gráfica mejorada -->
+    <section id="precios" class="bg-[var(--surface-alt)] border-y border-[var(--border)] py-10 sm:py-12 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cne-dorado">Datos de orientación</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-accent mt-1">Precios de referencia</h2>
+            <p class="text-muted text-sm sm:text-base mt-1">Valores de ejemplo para ilustrar la presentación de precios, fuentes y fechas de corte.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-t="Aquí abrirá la herramienta Calcula tu tarifa (enlace por anexar)." class="px-4 py-2 rounded-xl bg-cne-guinda hover:bg-cne-guindaDark text-white font-semibold text-sm transition shadow-sm">
+              Calcula tu tarifa
+            </button>
+            <button id="btnDescargaPrecios" type="button" class="px-4 py-2 rounded-xl card-surface hover:border-cne-dorado font-semibold text-sm transition">
+              Descargar histórico (CSV)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="card-surface rounded-2xl p-5 border-t-4 border-cne-guinda">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold">Gasolina regular</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-cne-guinda/10 text-cne-guinda dark:bg-cne-dorado/20 dark:text-cne-doradoLight font-semibold">Ejemplo</span>
+            </div>
+            <p class="text-3xl sm:text-4xl font-extrabold tracking-tight my-1">$23.45 <span class="text-base font-medium text-muted">/L</span></p>
+            <div class="mt-3 pt-3 border-t border-[var(--border)] text-xs text-muted space-y-1">
+              <p><strong class="text-[var(--text)]">Frecuencia:</strong> Diaria [por confirmar]</p>
+              <p><strong class="text-[var(--text)]">Fuente:</strong> Reportes de permisionarios (ejemplo)</p>
+              <p><strong class="text-[var(--text)]">Último cambio:</strong> [fecha de corte]</p>
+            </div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-5 border-t-4 border-cne-verde">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold">Gas LP</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-cne-verde/15 text-cne-verde dark:text-emerald-300 font-semibold">Ejemplo</span>
+            </div>
+            <p class="text-3xl sm:text-4xl font-extrabold tracking-tight my-1">$19.80 <span class="text-base font-medium text-muted">/kg</span></p>
+            <div class="mt-3 pt-3 border-t border-[var(--border)] text-xs text-muted space-y-1">
+              <p><strong class="text-[var(--text)]">Frecuencia:</strong> Semanal [por confirmar]</p>
+              <p><strong class="text-[var(--text)]">Fuente:</strong> Lista de referencia por región (ejemplo)</p>
+              <p><strong class="text-[var(--text)]">Último cambio:</strong> [fecha de corte]</p>
+            </div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-5 border-t-4 border-cne-dorado">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold">Gas natural</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-cne-dorado/15 text-cne-dorado dark:text-cne-doradoLight font-semibold">Ejemplo</span>
+            </div>
+            <p class="text-3xl sm:text-4xl font-extrabold tracking-tight my-1">$78.20 <span class="text-base font-medium text-muted">/GJ</span></p>
+            <div class="mt-3 pt-3 border-t border-[var(--border)] text-xs text-muted space-y-1">
+              <p><strong class="text-[var(--text)]">Frecuencia:</strong> Mensual [por confirmar]</p>
+              <p><strong class="text-[var(--text)]">Fuente:</strong> Índice de referencia (ejemplo)</p>
+              <p><strong class="text-[var(--text)]">Último cambio:</strong> [fecha de corte]</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfica comparativa mejorada con ejes y líneas guía -->
+        <div class="card-surface rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base">¿Cómo se mueven juntos?</h3>
+              <p class="text-xs text-muted">Comparación ilustrativa expresada en índice (base 100 al inicio del periodo).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#8e224e]"></span> Gasolina</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#1E5B4F]"></span> Gas LP</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#A57F2C]"></span> Gas natural</span>
+            </div>
+          </div>
+
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 640 190" class="w-full min-w-[420px] h-auto" role="img" aria-label="Gráfica comparativa ilustrativa de Gasolina, Gas LP y Gas natural">
+              <!-- Líneas guía horizontales -->
+              <g stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="4 4">
+                <line x1="48" y1="25" x2="615" y2="25"/>
+                <line x1="48" y1="68" x2="615" y2="68"/>
+                <line x1="48" y1="112" x2="615" y2="112"/>
+                <line x1="48" y1="155" x2="615" y2="155"/>
+              </g>
+              <!-- Etiquetas eje Y -->
+              <g fill="currentColor" fill-opacity="0.6" font-size="11" text-anchor="end">
+                <text x="40" y="29">115</text>
+                <text x="40" y="72">105</text>
+                <text x="40" y="116">95</text>
+                <text x="40" y="159">85</text>
+              </g>
+              <!-- Etiquetas eje X -->
+              <g fill="currentColor" fill-opacity="0.6" font-size="11" text-anchor="middle">
+                <text x="60" y="176">Inicio (Ene)</text>
+                <text x="150" y="176">Mar</text>
+                <text x="240" y="176">May</text>
+                <text x="330" y="176">Jul</text>
+                <text x="425" y="176">Sep</text>
+                <text x="520" y="176">Nov</text>
+                <text x="600" y="176">Cierre (Dic)</text>
+              </g>
+              <!-- Series -->
+              <polyline fill="none" stroke="#8e224e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                points="60,110 150,92 240,98 330,68 425,75 520,44 600,50"/>
+              <polyline fill="none" stroke="#1E5B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                points="60,124 150,112 240,86 330,94 425,62 520,70 600,38"/>
+              <polyline fill="none" stroke="#A57F2C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                points="60,82 150,95 240,70 330,112 425,104 520,118 600,90"/>
+              <!-- Puntos de cierre -->
+              <circle cx="600" cy="50" r="4.5" fill="#8e224e"/>
+              <circle cx="600" cy="38" r="4.5" fill="#1E5B4F"/>
+              <circle cx="600" cy="90" r="4.5" fill="#A57F2C"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Mapa del sector por estado -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-cne-verde dark:text-cne-doradoLight">Cobertura nacional</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-accent mt-1">Mapa del sector por estado</h2>
+        <p class="text-muted text-sm sm:text-base mt-1">Selecciona una capa, filtra por región o toca un estado para consultar su ficha ejecutiva.</p>
+      </div>
+
+      <div class="card-surface rounded-2xl p-5 sm:p-6">
+        <!-- Controles del mapa -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[var(--border)]">
+          <div id="cap" class="flex flex-wrap gap-2" role="tablist" aria-label="Capas del mapa"></div>
+          <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <input id="est" list="lista" type="search" placeholder="Escribe tu estado..." aria-label="Buscar estado" class="flex-1 sm:w-48 rounded-xl px-3.5 py-2 text-sm card-alt focus:outline-none focus:ring-2 focus:ring-cne-dorado">
+            <datalist id="lista"></datalist>
+            <select id="reg" aria-label="Filtrar por región" class="rounded-xl px-3.5 py-2 text-sm card-alt focus:outline-none focus:ring-2 focus:ring-cne-dorado">
+              <option value="">Todas las regiones</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Mapa SVG -->
+          <div class="lg:col-span-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted mb-2">
+              <span>Indicador activo: <strong id="leg" class="text-[var(--text)]"></strong> (datos de ejemplo)</span>
+              <div class="flex items-center gap-2">
+                <span>Menor</span>
+                <span class="inline-block w-28 h-2.5 rounded-full" style="background:linear-gradient(90deg,#d5e8e1,#14493c)"></span>
+                <span>Mayor</span>
+              </div>
+            </div>
+            <svg id="mexico-map" viewBox="0 0 640 400" class="w-full h-auto rounded-xl card-alt p-2" aria-label="Mapa interactivo de México con 32 estados">
+              <path tabindex="0" data-n="Zacatecas" data-r="Noreste" fill="#1E5B4F" d="M343,177 337,182 333,188 328,194 320,200 314,203 314,212 322,217 328,219 331,224 330,233 321,229 315,224 308,225 303,232 304,240 301,248 296,251 290,250 284,247 286,243 288,238 295,232 296,226 292,225 290,230 287,226 283,221 281,227 284,217 279,220 278,221 275,224 272,222 277,214 279,202 282,193 283,187 291,179 299,180 308,180 307,173 305,167 310,164 322,168 327,173 335,174 341,176Z"/>
+              <path tabindex="0" data-n="Yucatán" data-r="Sur-Sureste" fill="#611232" d="M609,241 609,246 608,248 609,252 608,255 607,258 604,260 601,262 597,264 595,263 594,266 594,266 592,266 591,269 589,269 585,271 583,273 582,273 580,274 576,275 575,276 572,276 571,280 570,277 568,274 566,271 564,270 562,267 560,265 559,263 558,264 557,263 555,262 552,262 552,255 552,252 556,249 560,248 562,246 565,246 569,245 576,244 579,244 584,243 586,242 589,240 592,240 594,240 597,238 600,240 603,240 605,241 607,241Z"/>
+              <path tabindex="0" data-n="Veracruz" data-r="Centro" fill="#A57F2C" d="M404,225 405,234 408,241 411,246 415,255 422,266 431,277 433,285 438,290 442,297 442,298 445,298 456,300 463,303 467,308 475,310 478,315 481,320 486,327 482,332 459,329 455,321 445,323 442,316 439,310 434,308 429,303 427,305 420,304 415,299 420,289 413,284 414,277 416,268 409,270 407,263 406,257 403,255 399,259 391,265 391,256 396,251 393,248 389,242 389,236 388,232 393,228 385,223 394,221 400,224Z"/>
+              <path tabindex="0" data-n="Tlaxcala" data-r="Centro" fill="#A57F2C" d="M388,284 387,283 387,283 386,282 386,282 387,281 389,281 389,281 390,281 391,281 392,281 393,280 394,280 394,279 394,278 395,278 396,279 397,279 398,279 398,279 400,277 400,278 401,278 402,279 403,280 404,281 404,281 404,282 404,283 405,282 406,282 406,282 407,283 407,283 407,284 408,285 409,285 408,286 408,286 406,286 406,287 405,287 404,287 404,288 403,289 402,289 401,288 401,288 400,289 398,290 397,291 396,290 395,290 394,289 393,288 393,287 392,286 391,285 390,285 389,284 389,283 388,283 388,284Z"/>
+              <path tabindex="0" data-n="Tamaulipas" data-r="Noreste" fill="#1E5B4F" d="M404,225 396,221 387,222 377,222 369,215 360,215 357,204 360,199 368,193 368,188 366,179 369,174 375,171 377,165 385,162 391,157 389,148 380,145 376,141 370,135 366,130 366,124 364,117 363,113 368,113 369,119 371,123 373,128 376,135 380,139 386,141 392,143 398,146 405,146 412,150 416,147 411,163 409,158 408,161 406,163 406,169 405,174 403,178 404,185 404,193 404,208 402,218 404,225Z"/>
+              <path tabindex="0" data-n="Tabasco" data-r="Sur-Sureste" fill="#611232" d="M510,301 513,305 516,307 516,309 518,312 521,315 525,316 528,316 528,313 533,314 535,315 538,316 540,322 532,329 530,327 527,326 527,323 524,320 523,317 521,317 519,318 516,318 514,321 509,324 504,328 503,326 500,325 499,322 499,320 499,317 496,316 493,315 492,318 490,323 488,328 486,328 486,324 482,321 480,319 478,317 478,314 477,311 479,309 483,309 485,308 488,308 491,306 493,305 496,307 497,306 502,305 506,302 510,301Z"/>
+              <path tabindex="0" data-n="Sonora" data-r="Noroeste" fill="#8fbcae" d="M114,79 114,79 114,80 114,81 115,81 115,82 116,83 115,84 115,85 115,86 114,88 114,88 113,89 113,88 112,89 111,88 110,88 110,87 108,86 109,85 110,85 110,84 109,83 109,82 110,82 110,81 110,80 110,79 111,80 112,79 113,79 114,79ZM184,35 186,43 187,47 188,53 189,61 190,70 190,79 187,84 187,92 187,98 179,100 184,107 188,117 187,124 192,127 186,134 179,140 176,139 171,132 167,132 162,126 153,122 148,117 148,111 148,107 142,106 137,105 130,98 124,91 122,88 116,84 115,77 111,73 107,66 103,57 98,48 98,39 88,35 82,29 79,31 70,27 64,24 59,20 60,13 80,16 178,35Z"/>
+              <path tabindex="0" data-n="Sinaloa" data-r="Noroeste" fill="#8fbcae" d="M175,140 177,140 178,139 184,137 190,131 193,125 198,127 200,134 204,143 214,148 216,154 214,165 218,171 224,177 227,182 234,180 239,185 242,194 245,202 249,207 250,212 251,218 245,217 245,217 244,219 233,207 230,203 225,197 222,193 216,186 207,180 207,180 210,179 206,178 201,175 199,172 200,169 197,165 192,162 186,160 184,157 182,157 177,156 181,153 176,155 173,154 171,152 172,144 174,143Z"/>
+              <path tabindex="0" data-n="San Luis Potosí" data-r="Centro" fill="#A57F2C" d="M357,204 359,210 364,216 368,215 373,217 377,222 383,223 391,224 392,228 390,231 390,235 388,236 388,240 386,244 381,247 377,244 374,240 370,242 365,239 364,241 358,242 355,239 350,237 346,240 339,236 332,234 332,229 333,222 331,216 324,221 318,216 314,211 314,204 319,202 325,198 331,193 333,188 336,184 340,181 344,179 345,182 348,188 350,194 349,201 352,206Z"/>
+              <path tabindex="0" data-n="Quintana Roo" data-r="Sur-Sureste" fill="#611232" d="M577,316 579,307 578,302 578,294 579,288 572,280 573,276 578,274 583,272 587,270 591,268 594,267 597,263 603,261 607,256 608,249 609,242 612,242 617,242 618,240 621,243 623,246 624,244 624,249 622,254 619,258 614,263 610,271 610,277 606,279 605,282 608,282 611,283 608,285 607,289 610,287 609,290 606,298 604,306 602,310 602,307 599,305 599,302 599,297 596,300 594,304 590,304 587,310 585,314 582,316 578,315Z"/>
+              <path tabindex="0" data-n="Querétaro" data-r="Centro" fill="#A57F2C" d="M379,245 378,247 378,248 376,248 374,249 373,249 372,250 372,251 372,252 371,254 370,255 369,257 369,258 369,259 367,259 366,260 364,260 363,263 362,266 361,267 361,268 360,267 360,268 361,270 359,271 357,272 354,269 354,268 353,267 352,265 350,264 349,262 349,259 348,258 348,255 351,253 352,253 354,253 356,253 356,252 357,252 358,250 359,248 361,247 362,248 363,247 365,246 365,245 363,244 364,243 364,241 363,240 365,240 365,239 366,240 367,242 368,242 370,242 372,242 373,240 374,240 375,241 376,243 378,245Z"/>
+              <path tabindex="0" data-n="Puebla" data-r="Centro" fill="#A57F2C" d="M427,305 423,309 417,311 412,315 410,311 409,308 406,309 407,313 403,314 400,314 394,316 390,315 388,314 386,311 382,310 380,307 385,303 386,299 389,293 388,286 389,283 393,287 397,291 402,289 406,287 408,285 406,282 404,281 400,277 396,279 397,271 396,267 396,266 401,260 402,256 406,255 405,257 408,260 407,263 406,268 409,270 413,267 418,269 414,275 413,280 413,284 417,286 420,289 416,294 415,300 418,302 421,305 426,304Z"/>
+              <path tabindex="0" data-n="Oaxaca" data-r="Sur-Sureste" fill="#611232" d="M482,332 480,339 477,349 474,352 471,351 475,353 474,354 467,351 464,350 463,348 460,349 457,352 457,353 454,354 450,357 447,358 442,360 437,362 429,364 420,361 414,358 407,357 397,353 389,349 396,342 399,338 397,332 395,324 396,315 403,313 406,312 409,307 410,311 413,313 422,309 427,305 430,302 432,308 435,310 441,310 442,316 442,324 451,321 453,322 459,329 482,332Z"/>
+              <path tabindex="0" data-n="Nuevo León" data-r="Noreste" fill="#1E5B4F" d="M365,111 361,114 364,117 365,123 364,128 366,132 369,135 373,141 376,143 380,145 387,146 388,152 391,157 387,161 381,165 376,166 375,170 371,173 366,176 366,179 366,186 370,191 366,194 361,197 359,202 354,204 350,203 350,195 348,188 346,181 342,177 342,171 344,168 346,162 352,163 353,160 347,157 343,152 341,146 335,137 342,132 347,129 346,123 342,123 347,118 351,112 359,112 363,110Z"/>
+              <path tabindex="0" data-n="Nayarit" data-r="Occidente" fill="#4f8a7b" d="M272,222 273,225 273,228 273,232 276,233 278,236 281,237 283,241 283,246 279,248 275,248 274,254 273,256 274,259 272,258 270,256 266,253 262,252 259,254 256,255 254,258 252,257 250,256 251,254 253,251 255,249 255,246 256,242 253,240 249,235 246,230 247,227 249,229 250,227 247,226 247,222 246,220 248,219 251,218 250,216 250,212 251,209 253,211 256,210 260,211 262,213 259,217 260,221 263,218 265,220 268,223 270,223Z"/>
+              <path tabindex="0" data-n="Morelos" data-r="Centro" fill="#A57F2C" d="M382,292 383,293 383,294 384,294 385,294 386,295 387,294 387,293 388,293 389,293 388,294 387,296 387,298 386,299 386,299 387,301 387,304 387,305 387,305 385,303 384,303 384,304 383,305 382,306 380,307 380,307 378,305 376,305 374,305 373,305 373,303 372,303 371,302 370,302 370,302 370,302 371,301 370,301 370,300 372,298 372,297 373,297 373,295 374,294 374,294 375,292 376,292 377,293 378,292 379,292 380,293 381,292 382,292Z"/>
+              <path tabindex="0" data-n="Michoacán" data-r="Occidente" fill="#4f8a7b" d="M352,266 356,271 357,275 354,279 355,285 352,290 349,295 345,297 345,302 346,308 342,305 338,304 333,304 327,302 323,303 321,306 320,310 316,311 316,316 307,313 297,310 292,309 288,305 285,300 287,296 291,294 295,294 301,290 305,288 307,283 304,280 304,275 298,274 299,270 302,271 306,268 310,266 316,265 320,265 321,268 325,268 330,266 331,269 333,272 339,271 346,274 349,274 352,270Z"/>
+              <path tabindex="0" data-n="México" data-r="Centro" fill="#A57F2C" d="M386,282 388,284 388,286 389,293 386,295 383,293 382,290 381,287 379,285 377,282 375,286 373,289 375,292 373,297 370,301 367,300 366,301 364,302 359,303 358,305 355,307 353,306 351,305 352,301 350,299 351,294 352,292 354,288 355,285 355,280 355,278 357,275 357,273 359,271 360,268 361,267 364,267 368,269 370,270 371,274 372,276 373,277 376,276 376,273 381,271 382,274 380,276 381,279 384,277 387,278 386,282Z"/>
+              <path tabindex="0" data-n="Jalisco" data-r="Occidente" fill="#4f8a7b" d="M304,237 313,238 321,232 328,234 327,244 322,249 317,257 316,265 308,267 302,270 298,274 304,277 307,284 302,289 294,293 289,291 288,284 278,286 270,288 265,289 260,287 256,280 249,269 249,262 254,258 260,254 268,254 273,258 275,249 283,245 279,236 273,232 275,225 278,224 282,216 280,226 285,220 285,229 293,226 295,226 293,233 287,241 288,245 289,250 296,251 304,246Z"/>
+              <path tabindex="0" data-n="Hidalgo" data-r="Centro" fill="#A57F2C" d="M389,243 389,245 393,248 395,247 397,250 395,254 393,254 390,257 389,262 391,265 396,261 399,259 401,260 398,265 395,267 397,268 397,273 396,279 394,279 391,281 387,281 387,279 385,276 382,278 380,277 381,276 382,271 376,273 376,275 373,276 372,278 372,275 371,272 369,269 364,268 362,266 364,260 367,259 369,258 370,255 372,252 372,250 374,249 378,248 379,245 381,247 385,247 387,243Z"/>
+              <path tabindex="0" data-n="Guerrero" data-r="Sur-Sureste" fill="#611232" d="M370,301 371,302 376,305 381,309 385,311 387,313 390,315 393,316 393,322 395,330 397,334 399,338 397,341 392,345 388,350 384,345 380,345 367,342 362,339 360,338 351,334 342,331 336,327 331,324 327,321 325,318 319,315 316,313 319,310 322,309 321,304 324,302 327,302 332,304 336,304 340,305 344,306 347,308 345,302 345,297 348,296 351,292 351,296 351,301 351,305 354,307 357,306 359,303 364,302 366,300 369,301Z"/>
+              <path tabindex="0" data-n="Guanajuato" data-r="Occidente" fill="#4f8a7b" d="M364,241 363,244 365,246 363,248 360,247 358,251 356,253 353,253 349,254 348,258 349,262 352,266 352,269 352,272 348,274 347,273 340,273 337,272 335,273 331,272 331,268 331,266 328,266 324,268 321,269 320,266 319,265 318,263 320,259 317,256 319,253 322,249 324,246 326,245 327,242 327,236 328,234 330,234 334,235 339,236 344,239 349,240 350,237 353,238 356,239 358,242 362,242Z"/>
+              <path tabindex="0" data-n="Durango" data-r="Noroeste" fill="#8fbcae" d="M282,131 290,138 291,149 289,156 288,160 293,169 299,172 304,167 308,171 308,179 301,181 292,179 286,185 282,191 279,200 276,210 273,220 268,223 263,218 259,217 260,211 253,211 247,207 245,200 241,192 238,184 231,179 226,182 223,177 217,171 215,161 217,153 220,153 226,153 229,144 231,141 233,136 236,129 242,132 248,135 253,136 257,136 266,137 270,132 272,130 279,130Z"/>
+              <path tabindex="0" data-n="Ciudad de México" data-r="Centro" fill="#A57F2C" d="M382,292 381,292 380,293 379,292 378,292 377,293 376,292 375,292 375,292 374,290 374,290 373,289 373,288 373,287 374,287 375,286 376,286 376,284 377,283 377,282 378,282 378,283 379,284 379,285 380,286 380,286 381,287 381,287 381,288 382,288 382,289 382,290 382,291 382,291 382,292Z"/>
+              <path tabindex="0" data-n="Colima" data-r="Occidente" fill="#4f8a7b" d="M290,294 289,295 288,296 288,296 287,296 287,296 287,297 287,298 286,298 285,299 285,300 284,299 282,298 280,297 280,296 278,295 278,295 276,294 273,293 273,293 273,292 273,292 273,292 273,291 272,291 271,291 271,292 270,291 269,291 268,290 265,290 266,289 267,289 268,289 268,288 269,288 269,288 270,288 270,288 270,288 271,287 271,287 272,287 273,287 275,287 276,287 276,287 277,286 278,286 278,285 279,285 280,285 282,285 283,285 285,284 286,283 287,282 288,282 288,284 288,285 288,285 289,286 289,286 290,287 289,287 289,288 289,289 290,290 289,291 289,292 289,292 290,293 290,293 290,294Z"/>
+              <path tabindex="0" data-n="Coahuila" data-r="Noreste" fill="#1E5B4F" d="M363,109 353,111 349,118 342,124 347,125 345,132 335,137 342,147 347,154 353,160 351,163 344,164 342,170 343,177 335,174 327,173 320,167 308,165 301,172 294,170 289,163 289,157 291,149 289,136 281,129 283,124 280,109 281,105 282,101 286,93 292,87 295,84 300,80 302,76 303,73 307,68 313,65 320,67 329,67 332,70 334,72 342,77 346,83 349,88 352,94 355,100 360,105 363,109Z"/>
+              <path tabindex="0" data-n="Chihuahua" data-r="Noroeste" fill="#8fbcae" d="M292,83 289,90 284,97 279,104 279,108 281,123 281,129 275,131 271,132 266,137 255,135 249,136 242,133 236,130 233,138 230,143 228,152 220,153 213,147 203,139 200,129 194,125 188,123 186,111 180,103 185,99 186,94 187,85 190,79 190,68 190,59 188,51 185,44 185,38 229,25 237,32 242,35 248,42 255,46 260,50 264,56 266,62 268,68 275,74 284,78 291,83Z"/>
+              <path tabindex="0" data-n="Chiapas" data-r="Sur-Sureste" fill="#611232" d="M477,352 476,346 481,338 482,333 486,330 489,325 492,320 493,315 496,316 500,318 499,322 500,325 503,326 506,327 513,321 516,318 519,318 521,317 524,319 527,323 527,326 531,328 531,331 534,332 536,335 539,338 543,340 545,341 546,344 547,346 550,347 552,349 550,352 551,355 522,360 518,376 517,379 517,384 515,387 510,382 503,374 493,365 483,358 482,357 481,355 477,353Z"/>
+              <path tabindex="0" data-n="Campeche" data-r="Sur-Sureste" fill="#611232" d="M552,256 555,262 557,263 558,263 560,264 562,267 564,271 567,273 570,277 572,280 576,285 579,290 578,294 577,300 578,304 579,307 577,313 565,318 540,318 536,316 534,314 531,313 528,314 526,316 522,316 520,314 517,311 515,308 514,306 511,304 513,300 520,300 522,303 520,302 520,304 521,303 522,303 527,305 530,304 534,301 535,299 532,298 533,295 531,297 530,297 537,293 542,289 545,286 545,282 545,279 548,276 550,273 550,270 550,266 549,262 551,258Z"/>
+              <path tabindex="0" data-n="Baja California Sur" data-r="Noroeste" fill="#8fbcae" d="M117,162 117,163 116,165 116,165 116,166 116,167 116,167 116,168 116,168 116,169 116,169 116,170 115,170 115,171 115,171 116,172 116,172 116,172 117,173 117,174 117,174 117,175 117,175 117,176 118,177 118,177 117,177 117,176 117,176 117,175 116,175 116,174 117,174 117,174 117,173 116,172 115,172 114,172 113,172 114,171 115,167 116,164 117,162 117,162ZM77,105 107,111 113,115 115,121 119,126 122,132 123,130 128,133 132,139 133,146 135,153 140,160 144,167 145,174 147,182 151,185 154,181 160,186 165,192 169,197 171,204 164,210 157,208 152,197 139,187 128,180 123,176 118,171 117,171 117,167 118,158 117,150 112,142 103,138 97,130 96,126 93,130 87,131 79,126 72,122 67,115 61,112 60,108 67,109 73,107 78,113 82,112 77,111Z"/>
+              <path tabindex="0" data-n="Baja California" data-r="Noroeste" fill="#8fbcae" d="M88,72 88,72 89,72 90,72 91,73 91,74 92,74 92,75 92,75 92,76 92,77 93,77 95,78 96,77 96,80 96,81 96,82 97,82 97,82 97,83 97,84 96,83 96,83 95,82 95,82 94,81 93,80 92,80 92,79 91,79 91,78 91,78 90,78 89,77 88,75 88,75 88,74 88,73 88,72 88,72ZM63,10 60,13 60,18 61,23 64,28 62,35 63,41 66,45 66,51 66,57 68,61 71,65 75,67 79,71 84,75 87,80 89,84 90,85 92,88 97,91 101,95 102,97 103,104 104,106 79,104 78,99 78,94 76,91 73,89 70,85 66,81 62,78 56,75 50,70 46,67 43,60 41,54 39,49 36,44 33,39 30,34 26,30 25,26 26,23 22,21 20,15 26,9 64,7Z"/>
+              <path tabindex="0" data-n="Aguascalientes" data-r="Occidente" fill="#4f8a7b" d="M304,237 304,237 303,236 302,235 302,234 302,233 303,232 304,231 305,229 306,229 306,228 306,226 306,226 307,225 308,225 309,225 310,224 312,224 312,223 313,222 313,222 314,223 315,224 316,225 318,225 319,226 319,227 319,228 320,229 320,229 320,230 320,231 320,231 321,232 322,233 321,233 320,233 318,234 318,235 317,236 316,237 316,238 315,238 313,238 312,238 312,238 310,238 310,237 309,236 307,236 307,236 306,236 305,236 304,237Z"/>
+            </svg>
+          </div>
+
+          <!-- Panel lateral de resumen ejecutivo -->
+          <div id="info" class="lg:col-span-4 rounded-2xl card-alt p-5 border-t-4 border-cne-dorado" aria-live="polite">
+            <p class="text-xs font-bold uppercase tracking-wider text-cne-dorado mb-1">Ficha ejecutiva</p>
+            <h3 class="font-bold text-lg mb-2">Selecciona un estado</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Toca cualquier entidad en el mapa o escribe su nombre en el buscador para consultar el precio de ejemplo de gasolina, estaciones de carga y descargar su ficha en CSV.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Todo en un lugar: fichas filtrables, FAQ y glosario -->
+    <section id="todo" class="bg-[var(--surface-alt)] border-y border-[var(--border)] py-10 sm:py-12 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-cne-dorado">Centro documental</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-accent mt-1">Todo en un lugar</h2>
+          <p class="text-muted text-sm sm:text-base mt-1">Filtra por tipo de recurso o sector. Cada ficha indica formato, peso aproximado y fecha de vigencia.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div id="cat" class="flex flex-wrap gap-2"></div>
+          <select id="sec" aria-label="Filtrar por sector" class="rounded-xl px-3.5 py-2 text-sm card-surface focus:outline-none focus:ring-2 focus:ring-cne-dorado">
+            <option value="">Todos los sectores</option>
+            <option value="Electricidad">Electricidad</option>
+            <option value="Hidrocarburos">Hidrocarburos</option>
+          </select>
+        </div>
+
+        <div id="cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10"></div>
+
+        <!-- FAQ + Glosario rápido -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7">
+            <h3 class="text-xl font-extrabold text-accent mb-4">Preguntas frecuentes</h3>
+            <div class="space-y-2.5">
+              <details class="card-surface rounded-xl overflow-hidden">
+                <summary class="flex items-center justify-between p-4 cursor-pointer font-semibold text-sm hover:bg-black/5 dark:hover:bg-white/5 transition">
+                  <span>¿Qué requisitos necesito para un permiso?</span>
+                  <span class="chevron transition-transform text-muted">▼</span>
+                </summary>
+                <p class="px-4 pb-4 text-sm text-muted border-t border-[var(--border)] pt-3">
+                  Depende de tu sector (electricidad o hidrocarburos) y de tu actividad. Usa la guía de 3 pasos al inicio de esta página para ver tu lista personalizada. [Requisitos por validar]
+                </p>
+              </details>
+              <details class="card-surface rounded-xl overflow-hidden">
+                <summary class="flex items-center justify-between p-4 cursor-pointer font-semibold text-sm hover:bg-black/5 dark:hover:bg-white/5 transition">
+                  <span>¿Cuándo y cómo se paga la supervisión anual?</span>
+                  <span class="chevron transition-transform text-muted">▼</span>
+                </summary>
+                <p class="px-4 pb-4 text-sm text-muted border-t border-[var(--border)] pt-3">
+                  Se realiza con la hoja de ayuda E5 en banco autorizado y se reporta el comprobante en la OPE. [Fecha límite y monto por confirmar]
+                </p>
+              </details>
+              <details class="card-surface rounded-xl overflow-hidden">
+                <summary class="flex items-center justify-between p-4 cursor-pointer font-semibold text-sm hover:bg-black/5 dark:hover:bg-white/5 transition">
+                  <span>¿Cada cuánto se actualizan los precios de referencia?</span>
+                  <span class="chevron transition-transform text-muted">▼</span>
+                </summary>
+                <p class="px-4 pb-4 text-sm text-muted border-t border-[var(--border)] pt-3">
+                  Cada tarjeta de precio muestra su frecuencia de actualización, fuente y última fecha de corte. [Frecuencia definitiva por confirmar]
+                </p>
+              </details>
+              <details class="card-surface rounded-xl overflow-hidden">
+                <summary class="flex items-center justify-between p-4 cursor-pointer font-semibold text-sm hover:bg-black/5 dark:hover:bg-white/5 transition">
+                  <span>¿Dónde consulto acuerdos y sanciones publicadas?</span>
+                  <span class="chevron transition-transform text-muted">▼</span>
+                </summary>
+                <p class="px-4 pb-4 text-sm text-muted border-t border-[var(--border)] pt-3">
+                  Usa los botones "Documentos" o "Sanciones" en esta misma sección para ver las fichas y descargar los archivos correspondientes.
+                </p>
+              </details>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <h3 class="text-xl font-extrabold text-accent mb-4">Glosario rápido de siglas</h3>
+            <div class="card-surface rounded-2xl p-5 space-y-3 text-sm">
+              <div class="pb-2.5 border-b border-[var(--border)]">
+                <span class="font-bold text-cne-guinda dark:text-cne-doradoLight">OPE</span>
+                <p class="text-muted text-xs mt-0.5">Oficialía de Partes Electrónica: portal oficial en línea para enviar solicitudes, escritos y reportes periódicos.</p>
+              </div>
+              <div class="pb-2.5 border-b border-[var(--border)]">
+                <span class="font-bold text-cne-guinda dark:text-cne-doradoLight">DAX</span>
+                <p class="text-muted text-xs mt-0.5">Formato oficial para declarar datos y anexos técnicos de cada trámite ante la Comisión.</p>
+              </div>
+              <div class="pb-2.5 border-b border-[var(--border)]">
+                <span class="font-bold text-cne-guinda dark:text-cne-doradoLight">E5</span>
+                <p class="text-muted text-xs mt-0.5">Hoja de ayuda del SAT que se usa para pagar derechos federales en bancos autorizados.</p>
+              </div>
+              <div>
+                <span class="font-bold text-cne-guinda dark:text-cne-doradoLight">RENATRA</span>
+                <p class="text-muted text-xs mt-0.5">Registro donde puedes consultar trámites, requisitos oficiales y guías de atención vigentes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Para permisionarios y medios (cuadrícula simétrica de 6 tarjetas) -->
+    <section id="servicios" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-cne-verde dark:text-cne-doradoLight">Servicios y canales oficiales</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-accent mt-1">Para permisionarios y medios</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="card-surface rounded-2xl p-5 flex flex-col justify-between border-l-4 border-cne-verde">
+          <div>
+            <h3 class="font-bold text-base mb-1.5">Calendario de obligaciones</h3>
+            <p class="text-sm text-muted mb-4">Fechas clave para reportes mensuales, trimestrales y anuales. [Fechas por confirmar]</p>
+          </div>
+          <button type="button" data-t="Aquí se abrirá el calendario de obligaciones." class="w-fit px-3.5 py-2 rounded-lg card-alt hover:border-cne-verde text-xs font-semibold transition">Ver calendario</button>
+        </div>
+
+        <div class="card-surface rounded-2xl p-5 flex flex-col justify-between border-l-4 border-cne-dorado">
+          <div>
+            <h3 class="font-bold text-base mb-1.5">Formatos e instructivos DAX</h3>
+            <p class="text-sm text-muted mb-4">Descarga cada formato con su versión vigente, instructivo y fecha de publicación.</p>
+          </div>
+          <button type="button" data-t="Aquí se descargarán los formatos DAX vigentes." class="w-fit px-3.5 py-2 rounded-lg card-alt hover:border-cne-dorado text-xs font-semibold transition">Descargar formatos</button>
+        </div>
+
+        <div class="card-surface rounded-2xl p-5 flex flex-col justify-between border-l-4 border-cne-guinda">
+          <div>
+            <h3 class="font-bold text-base mb-1.5">Glosario y dudas frecuentes</h3>
+            <p class="text-sm text-muted mb-4">Envía tu consulta si no encontraste respuesta en la guía. Tiempo de respuesta: [por definir]</p>
+          </div>
+          <button type="button" data-t="Aquí se abrirá el formulario de dudas ciudadanas." class="w-fit px-3.5 py-2 rounded-lg card-alt hover:border-cne-guinda text-xs font-semibold transition">Enviar consulta</button>
+        </div>
+
+        <div class="card-surface rounded-2xl p-5 flex flex-col justify-between border-l-4 border-cne-guinda">
+          <div>
+            <h3 class="font-bold text-base mb-1.5">Sala de prensa</h3>
+            <p class="text-sm text-muted mb-4">Comunicados oficiales, boletines y contacto para medios de comunicación. [Por confirmar]</p>
+          </div>
+          <button type="button" data-t="Aquí se abrirán los comunicados oficiales." class="w-fit px-3.5 py-2 rounded-lg card-alt hover:border-cne-guinda text-xs font-semibold transition">Ver comunicados</button>
+        </div>
+
+        <div class="card-surface rounded-2xl p-5 flex flex-col justify-between border-l-4 border-cne-verde">
+          <div>
+            <h3 class="font-bold text-base mb-1.5">Datos abiertos para descargar</h3>
+            <p class="text-sm text-muted mb-4">Bases en CSV y Excel con fuente, diccionario de variables, fecha de corte y metodología.</p>
+          </div>
+          <button type="button" data-t="Aquí se abrirá el repositorio de datos abiertos." class="w-fit px-3.5 py-2 rounded-lg card-alt hover:border-cne-verde text-xs font-semibold transition">Descargar datos</button>
+        </div>
+
+        <div class="card-surface rounded-2xl p-5 flex flex-col justify-between border-l-4 border-cne-dorado bg-cne-dorado/5">
+          <div>
+            <h3 class="font-bold text-base mb-1.5">Aviso de seguridad y gestores</h3>
+            <p class="text-sm text-muted mb-4">Todos los trámites se realizan solo por canales oficiales. Desconfía de gestores no autorizados que cobren cuotas extra.</p>
+          </div>
+          <button type="button" data-t="Recuerda: la CNE nunca solicita pagos a cuentas personales." class="w-fit px-3.5 py-2 rounded-lg bg-cne-dorado text-white hover:opacity-90 text-xs font-semibold transition">Ver recomendaciones</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Ubicación y atención ciudadana -->
+    <section id="ubicacion" class="bg-[var(--surface-alt)] border-t border-[var(--border)] py-10 sm:py-12 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-cne-dorado">Oficinas centrales</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-accent mt-1">Ubicación y atención ciudadana</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+            <div class="space-y-3">
+              <h3 class="font-bold text-lg text-accent">Comisión Nacional de Energía</h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Avenida Insurgentes, Número 20, de la Glorieta de Insurgentes, Roma Norte, 06700, Ciudad de México.
+              </p>
+              <div class="pt-3 border-t border-[var(--border)] space-y-2 text-sm">
+                <p><strong class="text-[var(--text)]">Teléfono / Atención Ciudadana:</strong> <a href="tel:+525569520273" class="text-accent font-semibold hover:underline">55 6952 0273</a></p>
+                <p><strong class="text-[var(--text)]">Horario de atención:</strong> Lunes a viernes, 9:00 a 18:00 h [por confirmar]</p>
+                <p><strong class="text-[var(--text)]">Correo de orientación:</strong> <span class="text-muted">[por confirmar]</span></p>
+              </div>
+            </div>
+            <div class="pt-5">
+              <a href="https://www.google.com/maps/search/?api=1&query=Avenida+Insurgentes+20+Roma+Norte+06700" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cne-guinda hover:bg-cne-guindaDark text-white font-semibold text-sm transition">
+                Abrir en Google Maps ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-4 flex flex-col justify-center">
+            <svg viewBox="0 0 400 220" class="w-full h-auto rounded-xl card-alt" role="img" aria-label="Croquis de ubicación junto a la Glorieta de Insurgentes">
+              <!-- Vialidades -->
+              <g fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="14" stroke-linecap="round">
+                <path d="M0 145 L400 65"/>
+                <path d="M125 220 L265 0"/>
+                <path d="M0 55 L400 185"/>
+              </g>
+              <!-- Glorieta -->
+              <circle cx="192" cy="112" r="28" fill="#A57F2C" fill-opacity="0.88"/>
+              <circle cx="192" cy="112" r="14" fill="var(--surface)"/>
+              <!-- Pin CNE -->
+              <path d="M228 92c-16-20-14-38 0-38s16 18 0 38z" fill="#611232"/>
+              <circle cx="228" cy="68" r="5" fill="#f6efe0"/>
+              <!-- Etiquetas -->
+              <g fill="currentColor" font-size="13" font-weight="700">
+                <text x="244" y="66">CNE (Insurgentes 20)</text>
+              </g>
+              <g fill="currentColor" fill-opacity="0.7" font-size="11" font-weight="500">
+                <text x="18" y="116">Glorieta de Insurgentes</text>
+                <text x="260" y="185">Av. Insurgentes Sur</text>
+              </g>
+            </svg>
+            <p class="text-xs text-muted mt-2 text-center">Croquis de orientación sin escala.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 11. Pie de página institucional -->
+  <footer class="bg-cne-guindaDark text-cne-crema/90 border-t-2 border-cne-dorado">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/15">
+        <div>
+          <p class="font-bold text-white text-sm">Comisión Nacional de Energía (CNE)</p>
+          <p class="text-xs text-cne-crema/75 mt-1">Información de orientación. No sustituye las disposiciones oficiales ni las resoluciones de la Comisión. [Texto por validar]</p>
+        </div>
+        <div class="flex flex-wrap gap-3 text-xs font-medium">
+          <button type="button" data-t="Sección de Contacto oficial [enlace por anexar]." class="hover:text-cne-doradoLight underline-offset-4 hover:underline transition">Contacto</button>
+          <button type="button" data-t="Portal de Transparencia [enlace por anexar]." class="hover:text-cne-doradoLight underline-offset-4 hover:underline transition">Transparencia</button>
+          <button type="button" data-t="Aviso de Privacidad integral [enlace por anexar]." class="hover:text-cne-doradoLight underline-offset-4 hover:underline transition">Privacidad</button>
+          <button type="button" data-t="Declaración de Accesibilidad [enlace por anexar]." class="hover:text-cne-doradoLight underline-offset-4 hover:underline transition">Accesibilidad</button>
+        </div>
+      </div>
+      <p class="text-[11px] text-cne-crema/60 mt-4">Maqueta interactiva de referencia · Todos los datos numéricos son ilustrativos.</p>
+    </div>
+  </footer>
+
+  <!-- Notificación Toast -->
+  <div id="toast" role="status" aria-live="polite" class="no-print fixed left-4 right-4 sm:left-auto sm:right-6 bottom-5 sm:max-w-sm bg-neutral-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-cne-dorado/60 opacity-0 pointer-events-none translate-y-2 z-50"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    // Toast accesible
+    let toastTimer;
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 3600);
+    }
+
+    // Descarga CSV genérica compatible con navegador
+    function downloadCSV(filename, content) {
+      try {
+        const blob = new Blob(['\ufeff' + content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('Descarga iniciada: ' + filename);
+      } catch (err) {
+        toast('No se pudo descargar el archivo en este navegador.');
+      }
+    }
+
+    // Alternar modo claro / oscuro sobrio
+    const themeToggle = $('themeToggle');
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      $('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+      $('themeLabel').textContent = theme === 'dark' ? 'Modo claro' : 'Modo oscuro';
+      try { localStorage.setItem('cne-theme', theme); } catch (e) {}
+    }
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+    try {
+      const saved = localStorage.getItem('cne-theme');
+      if (saved === 'dark' || saved === 'light') setTheme(saved);
+    } catch (e) {}
+
+    // Botones con notificación simulada
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-t]');
+      if (t) toast(t.dataset.t);
+    });
+
+    // Atajos de la portada
+    document.querySelectorAll('[data-shortcut]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.shortcut;
+        if (type === 'permiso') {
+          $('tramite').scrollIntoView({ behavior: 'smooth' });
+          $('k').value = 'Permiso nuevo';
+          updateTramite();
+        } else if (type === 'ope') {
+          $('tramite').scrollIntoView({ behavior: 'smooth' });
+          $('k').value = 'Obligaciones';
+          updateTramite();
+        } else if (type === 'precios') {
+          $('precios').scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Búsquedas rápidas del hero
+    document.querySelectorAll('[data-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('q').value = btn.dataset.quick;
+        cards();
+        $('todo').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    $('btnBuscar').addEventListener('click', () => {
+      cards();
+      $('todo').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // 4. Asistente de 3 pasos con retroalimentación parcial
+    function updateTramite() {
+      const m = $('m').value, k = $('k').value, e = $('e').value;
+      const res = $('res');
+
+      if (!m && !k && !e) {
+        res.innerHTML = '<p class="text-sm text-muted"><strong>Empieza en el paso 1:</strong> elige tu mercado (por ejemplo, Gas LP o Electricidad) para mostrarte orientación inmediata.</p>';
+        return;
+      }
+
+      if (!(m && k && e)) {
+        const partes = [];
+        if (m) partes.push('<strong>Mercado:</strong> ' + m);
+        if (k) partes.push('<strong>Trámite:</strong> ' + k);
+        if (e) partes.push('<strong>Estado:</strong> ' + e);
+        const faltan = [];
+        if (!m) faltan.push('Mercado');
+        if (!k) faltan.push('Tipo de trámite');
+        if (!e) faltan.push('Estado');
+
+        res.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p class="text-sm">${partes.join(' · ')}</p>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cne-dorado/20 text-cne-dorado dark:text-cne-doradoLight">Orientación parcial</span>
+          </div>
+          <p class="text-xs sm:text-sm text-muted">
+            Falta elegir: <strong>${faltan.join(', ')}</strong>. Al completar los tres pasos verás requisitos, obligaciones en la OPE, formatos, plazos y tu lista imprimible.
+          </p>
+        `;
+        return;
+      }
+
+      res.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-[var(--border)]">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cne-verde dark:text-cne-doradoLight">Ficha personalizada</span>
+            <h3 class="text-lg font-extrabold">${k} · ${m} · ${e}</h3>
+          </div>
+          <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-cne-guinda hover:bg-cne-guindaDark text-white text-xs sm:text-sm font-semibold transition">
+            Imprimir lista de verificación
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div class="card-surface rounded-xl p-3.5">
+            <p class="font-bold text-xs uppercase text-accent mb-1">1. Requisitos</p>
+            <p class="text-muted text-xs leading-relaxed">Documentación legal y técnica aplicable para ${m}. [Por validar con área jurídica]</p>
+          </div>
+          <div class="card-surface rounded-xl p-3.5">
+            <p class="font-bold text-xs uppercase text-accent mb-1">2. Obligaciones OPE</p>
+            <p class="text-muted text-xs leading-relaxed">Reportes mensuales, trimestrales y anuales según la actividad autorizada.</p>
+          </div>
+          <div class="card-surface rounded-xl p-3.5">
+            <p class="font-bold text-xs uppercase text-accent mb-1">3. Formatos y pago</p>
+            <p class="text-muted text-xs leading-relaxed">Formato DAX, instructivo vigente y hoja de ayuda E5 para pago en banco. [Monto por confirmar]</p>
+          </div>
+          <div class="card-surface rounded-xl p-3.5">
+            <p class="font-bold text-xs uppercase text-accent mb-1">4. Plazo estimado</p>
+            <p class="text-muted text-xs leading-relaxed">Orientativo según la modalidad de ${k.toLowerCase()}. [Plazos por confirmar]</p>
+          </div>
+        </div>
+      `;
+    }
+    ['m', 'k', 'e'].forEach(id => $(id).addEventListener('change', updateTramite));
+
+    // Descargar histórico de precios CSV
+    $('btnDescargaPrecios').addEventListener('click', () => {
+      const csv = [
+        'Mes,Gasolina_regular_indice,Gas_LP_indice,Gas_natural_indice',
+        'Enero,100,100,100',
+        'Marzo,104,103,97',
+        'Mayo,102,108,104',
+        'Julio,109,106,94',
+        'Septiembre,107,112,96',
+        'Noviembre,114,110,93',
+        'Diciembre,113,115,99'
+      ].join('\n');
+      downloadCSV('precios_referencia_ejemplo_cne.csv', csv);
+    });
+
+    // 8. Fichas filtrables con insignia de sector, formato, peso y vigencia
+    const C = [
+      { cat: 'Trámites', title: 'Permiso de generación', sec: 'Electricidad', fmt: 'PDF', size: '1.2 MB', date: 'Vigencia 2026' },
+      { cat: 'Trámites', title: 'Permiso de expendio', sec: 'Hidrocarburos', fmt: 'PDF', size: '980 KB', date: 'Vigencia 2026' },
+      { cat: 'Obligaciones', title: 'Reportes en la OPE por temporalidad', sec: 'Hidrocarburos', fmt: 'XLSX', size: '640 KB', date: 'Actualizado 2026' },
+      { cat: 'Obligaciones', title: 'Pago anual de supervisión (E5)', sec: 'Electricidad e Hidrocarburos', fmt: 'PDF', size: '510 KB', date: 'Vigencia 2026' },
+      { cat: 'Datos abiertos', title: 'Padrón de permisos vigentes', sec: 'Electricidad e Hidrocarburos', fmt: 'CSV', size: '3.4 MB', date: 'Corte mensual' },
+      { cat: 'Datos abiertos', title: 'Unidades acreditadas', sec: 'Electricidad e Hidrocarburos', fmt: 'XLSX', size: '1.8 MB', date: 'Corte trimestral' },
+      { cat: 'Sanciones', title: 'Sanciones publicadas', sec: 'Electricidad e Hidrocarburos', fmt: 'CSV', size: '720 KB', date: 'Corte mensual' },
+      { cat: 'Documentos', title: 'Acuerdos de la Comisión', sec: 'Electricidad e Hidrocarburos', fmt: 'PDF', size: '2.1 MB', date: 'Vigente 2026' },
+      { cat: 'Documentos', title: 'Secretaría Técnica', sec: 'Electricidad e Hidrocarburos', fmt: 'Enlace', size: 'Portal web', date: 'Consulta en línea' },
+      { cat: 'Documentos', title: 'Formatos e instructivos DAX', sec: 'Electricidad e Hidrocarburos', fmt: 'XLSX', size: '890 KB', date: 'Versión 2026' },
+      { cat: 'Documentos', title: 'Transparencia: bienes muebles e inmuebles', sec: 'Electricidad e Hidrocarburos', fmt: 'CSV', size: '430 KB', date: 'Corte anual' },
+      { cat: 'Ayuda', title: 'Tutoriales y guía RENATRA', sec: 'Electricidad e Hidrocarburos', fmt: 'Enlace', size: 'Guía web', date: 'Actualizado 2026' }
+    ];
+
+    let activeCat = 'Todo';
+    const categories = ['Todo', 'Trámites', 'Obligaciones', 'Datos abiertos', 'Sanciones', 'Documentos', 'Ayuda'];
+
+    function cards() {
+      const q = norm($('q').value);
+      const sec = $('sec').value;
+      const list = C.filter(item =>
+        (activeCat === 'Todo' || item.cat === activeCat) &&
+        (!sec || item.sec.includes(sec)) &&
+        norm(`${item.cat} ${item.title} ${item.sec} ${item.fmt}`).includes(q)
+      );
+
+      if (!list.length) {
+        $('cards').innerHTML = '<div class="sm:col-span-2 lg:col-span-3 card-surface rounded-xl p-6 text-center text-sm text-muted">No hay resultados con esos filtros. Prueba con otra palabra o selecciona "Todo".</div>';
+        return;
+      }
+
+      $('cards').innerHTML = list.map(item => `
+        <button type="button" data-t="Aquí se abre o descarga: ${item.title} (${item.fmt}, ${item.size})."
+          class="text-left card-surface rounded-xl p-4 border-l-4 border-cne-dorado hover:border-cne-guinda hover:shadow-md transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wide text-cne-verde dark:text-cne-doradoLight">${item.cat}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full card-alt text-muted">${item.fmt} · ${item.size}</span>
+            </div>
+            <h4 class="font-bold text-sm sm:text-base leading-snug">${item.title}</h4>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-[11px] text-muted">
+            <span>${item.sec}</span>
+            <span>${item.date}</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    categories.forEach(name => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = name;
+      b.className = name === activeCat
+        ? 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-cne-guinda text-white border border-cne-guinda transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium card-surface hover:border-cne-dorado transition';
+      b.onclick = () => {
+        activeCat = name;
+        [...$('cat').children].forEach(btn => {
+          btn.className = btn === b
+            ? 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-cne-guinda text-white border border-cne-guinda transition'
+            : 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium card-surface hover:border-cne-dorado transition';
+        });
+        cards();
+      };
+      $('cat').append(b);
+    });
+
+    $('q').addEventListener('input', cards);
+    $('q').addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('todo').scrollIntoView({ behavior: 'smooth' });
+    });
+    $('sec').addEventListener('change', cards);
+    cards();
+
+    // 7. Mapa interactivo de México
+    const L = {
+      'Precios': 'Precios gasolina ($/L)',
+      'Electrolineras': 'Electrolineras / carga'
+    };
+    const COL = ['#d5e8e1', '#9cc7b9', '#5f9f8d', '#2f7462', '#14493c'];
+    const paths = [...document.querySelectorAll('#mexico-map path[data-n]')];
+    let capa = 'Precios';
+    let sel = null;
+
+    const getVal = (name, layer) => {
+      const h = [...(name + layer)].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 997, 7);
+      return layer === 'Precios' ? (22 + h / 400).toFixed(2) : (h % 90) + 1;
+    };
+
+    function pinta() {
+      const values = paths.map(p => +getVal(p.dataset.n, capa));
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const region = $('reg').value;
+
+      paths.forEach((p, i) => {
+        const idx = Math.round(((values[i] - min) / (max - min || 1)) * 4);
+        p.style.fill = COL[idx];
+        p.classList.toggle('dim', !!region && p.dataset.r !== region);
+        p.classList.toggle('selected', p === sel);
+      });
+      $('leg').textContent = L[capa];
+      ficha();
+    }
+
+    function ficha() {
+      if (!sel) return;
+      const n = sel.dataset.n;
+      const precio = getVal(n, 'Precios');
+      const electro = getVal(n, 'Electrolineras');
+      $('info').innerHTML = `
+        <p class="text-xs font-bold uppercase tracking-wider text-cne-dorado mb-1">Ficha ejecutiva · ${sel.dataset.r}</p>
+        <h3 class="font-extrabold text-xl mb-3">${n}</h3>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="card-surface rounded-xl p-3">
+            <p class="text-[11px] text-muted">Gasolina (ej.)</p>
+            <p class="text-lg font-extrabold text-accent">$${precio} <span class="text-xs font-normal text-muted">/L</span></p>
+          </div>
+          <div class="card-surface rounded-xl p-3">
+            <p class="text-[11px] text-muted">Electrolineras (ej.)</p>
+            <p class="text-lg font-extrabold text-cne-verde dark:text-emerald-300">${electro}</p>
+          </div>
+        </div>
+        <p class="text-xs text-muted mb-4">Datos ilustrativos para la maqueta. Fuente: [por definir].</p>
+        <button id="bajaFicha" type="button" class="w-full px-4 py-2.5 rounded-xl bg-cne-guinda hover:bg-cne-guindaDark text-white text-sm font-semibold transition">
+          Descargar ficha en CSV
+        </button>
+      `;
+      $('bajaFicha').onclick = () => {
+        const csv = `Estado,Region,Indicador,Valor_de_ejemplo\n"${n}","${sel.dataset.r}","Precios gasolina ($/L)",${precio}\n"${n}","${sel.dataset.r}","Electrolineras / carga",${electro}`;
+        downloadCSV(`ficha_${norm(n).replace(/\s+/g, '_')}.csv`, csv);
+      };
+    }
+
+    Object.keys(L).forEach(key => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = L[key];
+      b.className = key === capa
+        ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cne-verde text-white transition'
+        : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium card-alt hover:border-cne-verde transition';
+      b.onclick = () => {
+        capa = key;
+        [...$('cap').children].forEach(btn => {
+          btn.className = btn === b
+            ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cne-verde text-white transition'
+            : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium card-alt hover:border-cne-verde transition';
+        });
+        pinta();
+      };
+      $('cap').append(b);
+    });
+
+    paths.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.dataset.n;
+      $('lista').append(opt);
+      p.addEventListener('click', () => {
+        sel = p;
+        $('reg').value = '';
+        pinta();
+      });
+      p.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          p.click();
+        }
+      });
+    });
+
+    ['Noroeste', 'Noreste', 'Occidente', 'Centro', 'Sur-Sureste'].forEach(r => {
+      $('reg').add(new Option(r, r));
+    });
+    $('reg').addEventListener('change', pinta);
+    $('est').addEventListener('input', () => {
+      const target = paths.find(p => norm(p.dataset.n) === norm($('est').value.trim()));
+      if (target) target.click();
+    });
+
+    pinta();
+  </script>
+</body>
+</html>
